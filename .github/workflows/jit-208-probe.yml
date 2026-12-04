@@ -1,0 +1,18 @@
+# Throwaway probe for egao1980/lisp-workspace#208: routing only on a PR branch.
+name: jit-208-probe
+on: pull_request
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    outputs:
+      map: ${{ steps.mac.outputs.map }}
+    steps:
+      - id: mac
+        uses: egao1980/cl-repository/.github/actions/macos-runner@main
+        with:
+          mode: ${{ vars.SELF_HOSTED_MACOS }}
+  mac:
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.map)['macos-latest'] || 'macos-latest' }}
+    steps:
+      - run: echo "runner=$RUNNER_NAME"; uname -a
